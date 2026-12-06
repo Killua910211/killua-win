@@ -1,4 +1,24 @@
-# 当前任务：首页首屏加入东京前后 7 天天气（2026-11-14）
+# 当前任务：健康页补剂的钙片换成 Thorne Calcium（2026-12-06）
+
+状态：进行中。
+
+## 需求与验收
+
+- 用户换了钙片，拍了新瓶子（Thorne Calcium，Chelated Calcium for Enhanced Absorption，120 粒），要求把 `/health` 补剂里的钙片换成它，相关内容一起更新。
+- 验收：补剂卡片不再出现 Solaray Calcium Citrate，改为 Thorne Calcium，成分与剂量按 Thorne 官方产品页；营养覆盖表的钙数值与卡片一致。
+
+## 依据与改动
+
+- Thorne 官方页（`thorne.com/products/dp/dicalcium-malate`，SKU M281，页面标题 "Calcium"）：每份 1 粒，每粒 250 mg 元素钙，形式为苹果酸二钙（DiCalcium Malate），页面称其为螯合形式、含钙约 29%（柠檬酸钙约 19%）；120 粒；建议用量为每日 2 次、每次 1 粒。
+- 剂量沿用原来的 1 粒 / 日（用户没有说改剂量），每粒钙量与原 Solaray 相同，所以「钙 约 276 mg」（250 + Basic Nutrients 26）和覆盖表其余数值都不变。
+- 只改 `app/lib/health.ts` 的那张卡片：名称、角色（加「螯合钙」）、定位（补一句螯合形式与含钙比例）、营养价值（注明苹果酸二钙）；「注意」一条讲的是钙本身的相互作用，保留。仓库里没有别处提到 Solaray。
+
+## 验证
+
+- `pnpm check` 全绿、`pnpm build` 通过（本机新克隆，先 `pnpm install --frozen-lockfile`）。
+- 本地 `vinext dev` 打开 `/health#health-nutrition`：补剂卡片仍为 6 张，钙片卡片显示 Thorne Calcium / 1 粒 / 日 / 补充钙缺口 / 螯合钙及新文案；页面全文不含 Solaray；覆盖表钙行仍为「约 276 mg · 推奨量 750 mg / 日 · 上限的 11% · 部分覆盖」。控制台唯一报错是本地 D1 没有 `health_daily` 表（新克隆未跑本地迁移），与本次改动无关。
+
+# 历史任务：首页首屏加入东京前后 7 天天气（2026-11-14）
 
 状态：已完成并上线复验。天气条于 2026-11-14 上线（提交 `23d5a5b`，Worker Version `53718d3c-a162-4c28-8e70-fee1334aede5`）；11-15 的三轮版式修复分两次上线（`760aa16`、`84233e0`、`6ffb996` → Worker Version `c9227ad9-408c-4a42-8d86-aa676b6829ee`；`3affd9e` → Worker Version `81f47be5-30e3-4709-8944-33762e2d3f96`；`f0b95e0` → Worker Version `3e106068-235f-4a57-be54-a3c6cf9cc685`）。前三次部署由用户本人执行 `pnpm deploy:only`（auto 模式的分类器五次拦下该命令，未绕行）；此后在 `.claude/settings.local.json` 写了一条 `permissions.allow` 放行该命令，最后一次由 Claude Code 直接执行。那个文件只在本机生效，已加进 `.gitignore`。
 

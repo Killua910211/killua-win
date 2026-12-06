@@ -141,12 +141,12 @@ export const HEALTH_SUPPLEMENTS: HealthSupplement[] = [
     ],
   },
   {
-    name: 'Solaray Calcium Citrate',
+    name: 'Thorne Calcium',
     amount: '1 粒 / 日',
-    role: '补充钙缺口',
+    role: '补充钙缺口 / 螯合钙',
     details: [
-      { label: '定位', text: '支持骨骼和牙齿健康，也参与肌肉收缩与神经传导，补充每日钙摄入。' },
-      { label: '营养价值', text: '每日 1 粒提供 250 mg 元素钙；与 Basic Nutrients 合计约 276 mg 钙。' },
+      { label: '定位', text: '支持骨骼和牙齿健康，也参与肌肉收缩与神经传导，补充每日钙摄入；苹果酸二钙为螯合形式，含钙约 29%，比柠檬酸钙（约 19%）更浓缩。' },
+      { label: '营养价值', text: '每日 1 粒提供 250 mg 元素钙（苹果酸二钙 DiCalcium Malate）；与 Basic Nutrients 合计约 276 mg 钙。' },
       { label: '注意', text: '与左甲状腺素、部分抗生素或铁剂错开；肾结石史、肾功能异常或高钙血症时需注意总摄入。' },
     ],
   },
