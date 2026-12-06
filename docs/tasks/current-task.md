@@ -1,6 +1,6 @@
 # 当前任务：健康页补剂的钙片换成 Thorne Calcium（2026-12-06）
 
-状态：进行中。
+状态：已完成并上线复验。提交 `dd1af1f`，已推送 `origin/main`，`pnpm deploy:only` → Worker Version `18028520-2bdd-409a-82f8-f0b09d47742d`。
 
 ## 需求与验收
 
@@ -17,6 +17,7 @@
 
 - `pnpm check` 全绿、`pnpm build` 通过（本机新克隆，先 `pnpm install --frozen-lockfile`）。
 - 本地 `vinext dev` 打开 `/health#health-nutrition`：补剂卡片仍为 6 张，钙片卡片显示 Thorne Calcium / 1 粒 / 日 / 补充钙缺口 / 螯合钙及新文案；页面全文不含 Solaray；覆盖表钙行仍为「约 276 mg · 推奨量 750 mg / 日 · 上限的 11% · 部分覆盖」。控制台唯一报错是本地 D1 没有 `health_daily` 表（新克隆未跑本地迁移），与本次改动无关。
+- 线上复验（2026-12-06）：`https://killua.win/health` 与 `workers.dev` 两个地址都返回 200，HTML 含 "Thorne Calcium" 与「苹果酸二钙」两段新文案，"Solaray" 出现 0 次，钙行仍为「约 276 mg」。只核对了这一页的文本，不宣称全站视觉回归。
 
 # 历史任务：首页首屏加入东京前后 7 天天气（2026-11-14）
 
