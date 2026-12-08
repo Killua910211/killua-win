@@ -6564,7 +6564,9 @@ summary.health-recovery-heading:focus-visible::after { color: var(--ink); }
 
 .aligner-frame {
   position: relative;
-  margin-top: 26px;
+  /* 上下两排工具条都是满宽，窄视角的画框居中摆，不然右边空一大块。 */
+  margin: 26px auto 0;
+  max-width: var(--aligner-frame-max);
   border: 1px solid var(--black-4);
   background:
     radial-gradient(ellipse at 50% 44%, rgba(242, 237, 232, 0.06), transparent 64%),

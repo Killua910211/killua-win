@@ -19,6 +19,12 @@ type AlignerView = {
   /** 裁切后的实际像素，用来固定画面比例，换步、换视角时画面不位移。 */
   width: number;
   height: number;
+  /**
+   * 画框的最大宽度。正面是横幅，撑满 980 也只有 600 出头高；上下牙接近正方，
+   * 同样撑满就有 900～970 高，一屏装不下。按这里的上限收一收，三个视角的
+   * 画框高度都落在 600 上下，换视角时版面也不跳。
+   */
+  maxWidth: number;
 };
 
 // 三个视角各自裁切，比例不同；同一视角的各步共用一个裁切框，所以拖动时画面不会跳。
@@ -31,6 +37,7 @@ const ALIGNER_VIEWS: readonly AlignerView[] = [
     stages: 30,
     width: 635,
     height: 391,
+    maxWidth: 980,
   },
   {
     id: 'upper',
@@ -40,6 +47,7 @@ const ALIGNER_VIEWS: readonly AlignerView[] = [
     stages: 30,
     width: 618,
     height: 613,
+    maxWidth: 620,
   },
   {
     id: 'lower',
@@ -49,6 +57,7 @@ const ALIGNER_VIEWS: readonly AlignerView[] = [
     stages: 15,
     width: 636,
     height: 588,
+    maxWidth: 660,
   },
 ];
 
@@ -212,7 +221,10 @@ export function AlignerStages() {
 
       <div
         className="aligner-frame"
-        style={{ '--aligner-ratio': `${activeView.width} / ${activeView.height}` } as CSSProperties}
+        style={{
+          '--aligner-ratio': `${activeView.width} / ${activeView.height}`,
+          '--aligner-frame-max': `${activeView.maxWidth}px`,
+        } as CSSProperties}
       >
         {ALIGNER_VIEWS.filter((item) => mountedViews.includes(item.id)).map((item) => (
           <div
