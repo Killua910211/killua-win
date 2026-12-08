@@ -314,8 +314,8 @@ export default async function HealthPage() {
             <p className="eyebrow health-aligner-eyebrow">Orthodontics / 隐形矫正</p>
             <h2 id="health-aligner-heading">把牙齿挪回该在的位置。</h2>
             <p className="health-section-lede">
-              矫正方案里的 30 步，三个视角各一组：正面咬合、上颌咬合面、下颌咬合面。
-              拖动进度条，或者直接按播放，看这 30 步里牙齿怎么挪。
+              上牙 30 副，下牙 15 副。三个视角各一组：正面咬合、上颌咬合面、下颌咬合面。
+              拖动进度条，或者直接按播放，看牙齿一步步挪到位。
             </p>
             <AlignerStages />
             <p className="health-aligner-footnote">

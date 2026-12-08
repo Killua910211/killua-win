@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 
-const STAGE_COUNT = 30;
 const STEP_INTERVAL_MS = 120;
 // 全页只有这一个查看器，用固定 id。useId 在这套 RSC 结构下服务端和客户端
 // 算出的前缀不一样，水合时会报属性对不上。
@@ -15,16 +14,42 @@ type AlignerView = {
   label: string;
   english: string;
   caption: string;
+  /** 这一副牙要走的步数：下牙 15 步就到位，上牙和正面走满 30 步。 */
+  stages: number;
   /** 裁切后的实际像素，用来固定画面比例，换步、换视角时画面不位移。 */
   width: number;
   height: number;
 };
 
-// 三个视角各自裁切，比例不同；同一视角的 30 步共用一个裁切框，所以拖动时画面不会跳。
+// 三个视角各自裁切，比例不同；同一视角的各步共用一个裁切框，所以拖动时画面不会跳。
 const ALIGNER_VIEWS: readonly AlignerView[] = [
-  { id: 'front', label: '正面', english: 'Front', caption: '上下牙咬合的正面', width: 635, height: 391 },
-  { id: 'upper', label: '上牙', english: 'Upper', caption: '上颌，从咬合面看', width: 618, height: 613 },
-  { id: 'lower', label: '下牙', english: 'Lower', caption: '下颌，从咬合面看', width: 636, height: 588 },
+  {
+    id: 'front',
+    label: '正面',
+    english: 'Front',
+    caption: '上下牙咬合的正面',
+    stages: 30,
+    width: 635,
+    height: 391,
+  },
+  {
+    id: 'upper',
+    label: '上牙',
+    english: 'Upper',
+    caption: '上颌，从咬合面看',
+    stages: 30,
+    width: 618,
+    height: 613,
+  },
+  {
+    id: 'lower',
+    label: '下牙',
+    english: 'Lower',
+    caption: '下颌，从咬合面看。下牙只要 15 副，走到第 15 步就到位了。',
+    stages: 15,
+    width: 636,
+    height: 588,
+  },
 ];
 
 function stageName(stage: number) {
@@ -39,11 +64,15 @@ function prefersReducedMotion() {
   return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+function viewById(id: AlignerViewId) {
+  return ALIGNER_VIEWS.find((item) => item.id === id) ?? ALIGNER_VIEWS[0];
+}
+
 /**
- * 矫正方案的 30 步查看器。
+ * 矫正方案的逐步查看器。
  *
- * 一个视角的 30 帧一次性全部挂进 DOM，靠 opacity 切换当前帧：拖动进度条时
- * 不换 src，也就不会在换图的瞬间闪一下。代价是这一视角要取 30 张图，
+ * 一个视角的所有帧一次性挂进 DOM，靠 opacity 切换当前帧：拖动进度条时
+ * 不换 src，也就不会在换图的瞬间闪一下。代价是这一视角要取十几到三十张图，
  * 所以只挂载用户真的看过的视角（点开后保留），其余视角不进 DOM。
  *
  * 图片带 loading="lazy"：这一段在页面最底部，滚动到附近才开始取图。
@@ -64,15 +93,16 @@ export function AlignerStages() {
   const inViewRef = useRef(false);
   const autoPlayedRef = useRef(false);
 
-  const activeView = ALIGNER_VIEWS.find((item) => item.id === view) ?? ALIGNER_VIEWS[0];
+  const activeView = viewById(view);
   const activeLoaded = loadedCount[view] ?? 0;
-  const activeReady = activeLoaded >= STAGE_COUNT;
+  const activeReady = activeLoaded >= activeView.stages;
 
-  // 滚到这一段、图也齐了，就自动走一遍 1 → 30，让人一眼看懂这是什么。
+  // 滚到这一段、图也齐了，就自动走一遍第 1 步到最后一步，让人一眼看懂这是什么。
   // 只走一次；用户先动过手，或系统要求减少动态效果，就不走。
   const maybeAutoPlay = useCallback(() => {
     if (autoPlayedRef.current || !inViewRef.current) return;
-    if ((loadedCountRef.current[viewRef.current] ?? 0) < STAGE_COUNT) return;
+    const current = viewById(viewRef.current);
+    if ((loadedCountRef.current[current.id] ?? 0) < current.stages) return;
     autoPlayedRef.current = true;
     if (prefersReducedMotion()) return;
     setStage(1);
@@ -93,18 +123,21 @@ export function AlignerStages() {
     autoPlayedRef.current = true;
   }, []);
 
+  // 换视角时把步数收进新视角的范围：在正面第 25 步切到下牙，下牙那时已经
+  // 停在自己的第 15 步，所以收到 15 正好是同一时刻的状态。
   const selectView = useCallback((next: AlignerViewId) => {
     noteInteraction();
     setPlaying(false);
     viewRef.current = next;
     setView(next);
+    setStage((current) => Math.min(current, viewById(next).stages));
     setMountedViews((previous) => (previous.includes(next) ? previous : [...previous, next]));
   }, [noteInteraction]);
 
   const goToStage = useCallback((next: number) => {
     noteInteraction();
     setPlaying(false);
-    setStage(Math.min(STAGE_COUNT, Math.max(1, next)));
+    setStage(Math.min(viewById(viewRef.current).stages, Math.max(1, next)));
   }, [noteInteraction]);
 
   const togglePlay = useCallback(() => {
@@ -112,20 +145,21 @@ export function AlignerStages() {
     setPlaying((previous) => {
       if (previous) return false;
       // 停在终点时再按播放，从头走一遍，而不是原地不动。
-      setStage((current) => (current >= STAGE_COUNT ? 1 : current));
+      setStage((current) => (current >= viewById(viewRef.current).stages ? 1 : current));
       return true;
     });
   }, [noteInteraction]);
 
-  // 播放：一步一个 timeout，走到第 30 步自己停下。
+  // 播放：一步一个 timeout，走到最后一步自己停下。
   useEffect(() => {
-    if (!playing || stage >= STAGE_COUNT) return;
+    const total = activeView.stages;
+    if (!playing || stage >= total) return;
     const timer = window.setTimeout(() => {
-      setStage((current) => Math.min(STAGE_COUNT, current + 1));
-      if (stage + 1 >= STAGE_COUNT) setPlaying(false);
+      setStage((current) => Math.min(total, current + 1));
+      if (stage + 1 >= total) setPlaying(false);
     }, STEP_INTERVAL_MS);
     return () => window.clearTimeout(timer);
-  }, [playing, stage]);
+  }, [playing, stage, activeView.stages]);
 
   useEffect(() => {
     const node = containerRef.current;
@@ -149,7 +183,7 @@ export function AlignerStages() {
   // 0 → 1 的无单位比例。进度条的填充要按把手实际能走的距离算：
   // 两端各有半个把手（8px）走不到，直接用百分比会和下面的刻度错开。
   const progressStyle = {
-    '--aligner-progress': `${(stage - 1) / (STAGE_COUNT - 1)}`,
+    '--aligner-progress': `${(stage - 1) / (activeView.stages - 1)}`,
   } as CSSProperties;
 
   return (
@@ -172,7 +206,7 @@ export function AlignerStages() {
         <p className="aligner-stage-readout">
           <span lang="en">Stage</span>
           <b>{stageName(stage)}</b>
-          <span>/ {STAGE_COUNT}</span>
+          <span>/ {activeView.stages}</span>
         </p>
       </div>
 
@@ -182,18 +216,18 @@ export function AlignerStages() {
       >
         {ALIGNER_VIEWS.filter((item) => mountedViews.includes(item.id)).map((item) => (
           <div
-            aria-label={`${item.label}视角，第 ${stage} 步，共 ${STAGE_COUNT} 步`}
+            aria-label={`${item.label}视角，第 ${Math.min(stage, item.stages)} 步，共 ${item.stages} 步`}
             className="aligner-plate"
             hidden={item.id !== view}
             key={item.id}
             role="img"
           >
-            {Array.from({ length: STAGE_COUNT }, (unused, index) => index + 1).map((frame) => (
+            {Array.from({ length: item.stages }, (unused, index) => index + 1).map((frame) => (
               // 固定尺寸的静态图，Workers 上没有图片优化服务，用原生 img 直接发。
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 alt=""
-                className={frame === stage ? 'is-current' : undefined}
+                className={frame === Math.min(stage, item.stages) ? 'is-current' : undefined}
                 decoding="async"
                 height={item.height}
                 key={frame}
@@ -210,7 +244,7 @@ export function AlignerStages() {
         ))}
         {activeReady ? null : (
           <p className="aligner-loading" lang="en">
-            Loading {activeLoaded} / {STAGE_COUNT}
+            Loading {activeLoaded} / {activeView.stages}
           </p>
         )}
       </div>
@@ -231,10 +265,10 @@ export function AlignerStages() {
             矫正步骤
           </label>
           <input
-            aria-valuetext={`第 ${stage} 步，共 ${STAGE_COUNT} 步`}
+            aria-valuetext={`第 ${stage} 步，共 ${activeView.stages} 步`}
             className="aligner-range"
             id={RANGE_ID}
-            max={STAGE_COUNT}
+            max={activeView.stages}
             min={1}
             onChange={(event) => goToStage(Number(event.target.value))}
             step={1}
@@ -242,7 +276,7 @@ export function AlignerStages() {
             value={stage}
           />
           <div className="aligner-ticks" aria-hidden="true">
-            {Array.from({ length: STAGE_COUNT }, (unused, index) => index + 1).map((frame) => (
+            {Array.from({ length: activeView.stages }, (unused, index) => index + 1).map((frame) => (
               <span className={frame <= stage ? 'is-passed' : undefined} key={frame} />
             ))}
           </div>
@@ -255,7 +289,7 @@ export function AlignerStages() {
         <button
           aria-label="下一步"
           className="aligner-step-button"
-          disabled={stage >= STAGE_COUNT}
+          disabled={stage >= activeView.stages}
           onClick={() => goToStage(stage + 1)}
           type="button"
         >
