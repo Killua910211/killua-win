@@ -6,6 +6,7 @@ import { PageHero } from '@/app/components/page-hero';
 import { SmokingStreak } from './smoking-streak';
 import { LifeProgress } from './life-progress';
 import { SmokingRecoveryTimeline } from './smoking-recovery';
+import { AlignerStages } from './aligner-stages';
 import {
   getHealthLifeProgressSnapshot,
   getHealthWeeklyAverageDisplay,
@@ -65,6 +66,7 @@ export default async function HealthPage() {
             { href: '#health-snapshot', label: '一周均值' },
             { href: '#health-trends', label: '长期趋势' },
             { href: '#health-nutrition', label: '补剂' },
+            { href: '#health-aligner', label: '牙齿矫正' },
           ]}
         />
 
@@ -299,6 +301,27 @@ export default async function HealthPage() {
                 </article>
               ))}
             </div>
+          </div>
+        </section>
+
+
+        <section id="health-aligner" className="health-aligner" aria-labelledby="health-aligner-heading">
+          <div className="section-label light" lang="en">
+            <span>06</span>
+            <span>Aligner</span>
+          </div>
+          <div className="health-section-body">
+            <p className="eyebrow health-aligner-eyebrow">Orthodontics / 隐形矫正</p>
+            <h2 id="health-aligner-heading">把牙齿挪回该在的位置。</h2>
+            <p className="health-section-lede">
+              矫正方案里的 30 步，三个视角各一组：正面咬合、上颌咬合面、下颌咬合面。
+              拖动进度条，或者直接按播放，看这 30 步里牙齿怎么挪。
+            </p>
+            <AlignerStages />
+            <p className="health-aligner-footnote">
+              这些是矫正方案导出的逐步模拟图，不是口内照片：每一步画的是牙套计划中该步的牙齿位置，
+              图上的编号与标记来自方案本身。
+            </p>
           </div>
         </section>
 
