@@ -6708,6 +6708,200 @@ summary.health-recovery-heading:focus-visible::after { color: var(--ink); }
   line-height: 1.8;
 }
 
+/* ── 换牙套的日程与进度 ──────────────────────────────────
+   纯服务端渲染：日期按天走，页面本来就每次请求现算，这一段不发 JS。
+   进度条沿用「已存活」那条的做法，只是换成本分区的 signal 色。 */
+.aligner-schedule {
+  max-width: 980px;
+  margin: 62px 0 0;
+  padding-top: 46px;
+  border-top: 1px solid var(--black-4);
+}
+.aligner-schedule h3 {
+  margin: 0;
+  color: var(--warm-white);
+  font-size: clamp(19px, 2vw, 24px);
+  font-weight: 420;
+  letter-spacing: -0.035em;
+}
+.aligner-schedule-lede {
+  max-width: 660px;
+  margin: 14px 0 0;
+  color: rgba(242, 237, 232, 0.58);
+  font-size: 14px;
+  line-height: 1.85;
+}
+
+.aligner-progress {
+  margin-top: 34px;
+  padding: 30px clamp(20px, 3vw, 34px) 28px;
+  border: 1px solid var(--black-4);
+  background: var(--black-2);
+}
+.aligner-progress-title {
+  margin: 0;
+  color: var(--meta-on-dark);
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.aligner-progress-value {
+  margin: 14px 0 0;
+  color: var(--warm-white);
+  font-size: clamp(34px, 4.2vw, 54px);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.055em;
+  line-height: 0.9;
+}
+.aligner-progress-track {
+  position: relative;
+  height: 8px;
+  margin-top: 24px;
+  border: 1px solid var(--black-4);
+  background: rgba(242, 237, 232, 0.08);
+}
+.aligner-progress-fill {
+  display: block;
+  width: var(--aligner-done);
+  height: 100%;
+  background: var(--signal);
+}
+/* 一半的位置画一道细线，下面那个「· 50%」才有落点。 */
+.aligner-progress-half {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: 50%;
+  width: 1px;
+  background: rgba(242, 237, 232, 0.34);
+}
+.aligner-progress-axis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 11px;
+  color: var(--meta-on-dark);
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+.aligner-progress-axis span:nth-child(2) { text-align: center; }
+.aligner-progress-axis span:last-child { text-align: right; }
+
+.aligner-progress-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  margin: 30px 0 0;
+  padding-top: 26px;
+  border-top: 1px solid var(--black-4);
+}
+.aligner-progress-stats > div { min-width: 0; }
+.aligner-progress-stats dt {
+  color: var(--meta-on-dark);
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.aligner-progress-stats dd {
+  margin: 12px 0 0;
+  color: var(--warm-white);
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-weight: 420;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+.aligner-progress-stats dd span {
+  display: block;
+  margin-top: 9px;
+  color: rgba(242, 237, 232, 0.44);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.6;
+}
+
+.aligner-schedule-table {
+  width: 100%;
+  margin-top: 42px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.aligner-schedule-table th,
+.aligner-schedule-table td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--black-4);
+  text-align: left;
+}
+.aligner-schedule-table :is(th, td):first-child { padding-left: 0; }
+.aligner-schedule-table :is(th, td):last-child { padding-right: 0; text-align: right; }
+.aligner-schedule-table thead th {
+  padding-top: 0;
+  color: var(--meta-on-dark);
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.aligner-schedule-table tbody th {
+  color: var(--warm-white);
+  font-size: 14px;
+  font-weight: 500;
+}
+.aligner-schedule-table tbody td {
+  color: rgba(242, 237, 232, 0.72);
+  font-size: 14px;
+}
+.aligner-schedule-table tbody td:last-child {
+  color: var(--meta-on-dark);
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+/* 戴完的整行收暗，正在戴的那一行用 signal 挑出来。 */
+.aligner-schedule-table tr[data-state='done'] :is(th, td) { color: rgba(242, 237, 232, 0.36); }
+.aligner-schedule-table tr[data-state='current'] :is(th, td:last-child) { color: var(--signal); }
+
+.aligner-schedule-marks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 24px;
+  margin: 34px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.aligner-schedule-marks li {
+  display: grid;
+  gap: 10px;
+  padding-left: 16px;
+  border-left: 1px solid var(--black-4);
+}
+.aligner-schedule-marks span {
+  color: var(--meta-on-dark);
+  font-family: var(--font-mono), monospace;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.aligner-schedule-marks b {
+  color: var(--warm-white);
+  font-size: 15px;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.aligner-schedule-note {
+  max-width: 720px;
+  margin: 32px 0 0;
+  color: var(--meta-on-dark);
+  font-size: 13px;
+  line-height: 1.85;
+}
+
 @media (max-width: 760px) {
   .aligner-viewer { margin-top: 40px; }
   .aligner-views { width: 100%; }
@@ -6715,6 +6909,16 @@ summary.health-recovery-heading:focus-visible::after { color: var(--ink); }
   .aligner-stage-readout b { font-size: 34px; }
   .aligner-controls { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 14px; }
   .aligner-play-button { grid-column: 1 / -1; justify-content: center; }
+  .aligner-schedule { margin-top: 48px; padding-top: 36px; }
+  .aligner-progress { padding: 24px 18px 22px; }
+  .aligner-progress-axis { font-size: 9px; letter-spacing: 0.02em; }
+  .aligner-progress-stats { grid-template-columns: 1fr; gap: 22px; }
+  .aligner-schedule-table { margin-top: 34px; }
+  .aligner-schedule-table th,
+  .aligner-schedule-table td { padding: 12px 6px; }
+  .aligner-schedule-table :is(tbody th, tbody td) { font-size: 12px; }
+  .aligner-schedule-table tbody td:last-child { font-size: 9px; letter-spacing: 0.04em; }
+  .aligner-schedule-marks { grid-template-columns: 1fr; gap: 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

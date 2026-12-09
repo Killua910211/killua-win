@@ -7,6 +7,7 @@ import { SmokingStreak } from './smoking-streak';
 import { LifeProgress } from './life-progress';
 import { SmokingRecoveryTimeline } from './smoking-recovery';
 import { AlignerStages } from './aligner-stages';
+import { AlignerSchedule } from './aligner-schedule';
 import {
   getHealthLifeProgressSnapshot,
   getHealthWeeklyAverageDisplay,
@@ -18,6 +19,7 @@ import {
   getHealthNutritionReferenceStatus,
   getHealthNutritionUpperLimitStatus,
 } from '@/app/lib/health';
+import { getAlignerScheduleSnapshot } from '@/app/lib/aligner';
 import { formatHealthWindow, getHealthWeeklyAverages } from '@/app/lib/health-live';
 import { buildMetadata } from '@/app/lib/metadata';
 
@@ -44,6 +46,8 @@ export default async function HealthPage() {
   const lifeProgressSnapshot = getHealthLifeProgressSnapshot();
   const initialNowMilliseconds = lifeProgressSnapshot.asOfMilliseconds;
   const weekly = await getHealthWeeklyAverages(initialNowMilliseconds);
+  // 换牙套的日程按天走，和上面两个计时器共用同一个服务端时刻。
+  const alignerSchedule = getAlignerScheduleSnapshot(initialNowMilliseconds);
 
   return (
     <>
@@ -322,6 +326,7 @@ export default async function HealthPage() {
               这些是矫正方案导出的逐步模拟图，不是口内照片：每一步画的是牙套计划中该步的牙齿位置，
               图上的编号与标记来自方案本身。
             </p>
+            <AlignerSchedule snapshot={alignerSchedule} />
           </div>
         </section>
 
