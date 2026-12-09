@@ -97,3 +97,17 @@ export function formatCalendarDuration(
 
   return `${yearsLabel}${months}月${days}天${pad(hours)}小时${pad(minutes)}分${pad(seconds)}秒`;
 }
+
+/** 只数整月，用于粗粒度文案（例如「戒烟满 11 个月」），不需要日/时/分的精度。 */
+export function countCalendarMonths(
+  startMilliseconds: number,
+  endMilliseconds: number,
+  timeZone = 'Asia/Shanghai',
+) {
+  const start = getDateTimeParts(startMilliseconds, timeZone);
+  const end = getDateTimeParts(Math.max(startMilliseconds, endMilliseconds), timeZone);
+  const months = (end.year - start.year) * 12 + end.month - start.month;
+  const reached = addYearsAndMonths(start, 0, months);
+
+  return toComparableMilliseconds(reached) > toComparableMilliseconds(end) ? months - 1 : months;
+}
