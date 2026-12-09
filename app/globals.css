@@ -1653,14 +1653,6 @@ summary.health-recovery-heading:focus-visible::after { color: var(--ink); }
   letter-spacing: 0.08em;
   white-space: nowrap;
 }
-/* 这张表是按某个时刻写死的估算，说明放在表上方，和补剂覆盖率的脚注同一档字号。 */
-.health-recovery-note {
-  max-width: 720px;
-  margin: 26px 0 0;
-  color: #777269;
-  font-size: 12px;
-  line-height: 1.8;
-}
 .health-recovery-table-wrap {
   margin-top: 28px;
   overflow-x: auto;

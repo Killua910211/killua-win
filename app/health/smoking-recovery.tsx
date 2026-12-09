@@ -73,9 +73,6 @@ const SMOKING_RECOVERY_ROWS: SmokingRecoveryRow[] = [
 
 const RECOVERY_SUMMARY_META = `20 项 · 戒烟满 ${RECOVERY_ELAPSED_MONTHS} 个月`;
 
-// 写成整串常量：直接写在 JSX 里折行，会在中文之间留下空格。
-const RECOVERY_NOTE = `这 20 项是按戒烟满 ${RECOVERY_ELAPSED_MONTHS} 个月（估算日期 ${RECOVERY_ESTIMATED_AT}）给的粗略估算，不是体检或影像结果。短期项多数已经到顶；心血管、脑卒中和癌症几项按公开戒烟时间线的里程碑折算，1 年、2–5 年、5 年、10 年分别是它们的参照点。上方的连续戒烟计时是实时的，这张表不是，要按时间整张重估。`;
-
 export function SmokingRecoveryTimeline() {
   return (
     <details className="health-recovery" aria-labelledby="health-recovery-heading">
@@ -89,7 +86,6 @@ export function SmokingRecoveryTimeline() {
         </div>
         <span className="health-recovery-summary-meta">{RECOVERY_SUMMARY_META}</span>
       </summary>
-      <p className="health-recovery-note">{RECOVERY_NOTE}</p>
       <div className="health-recovery-table-wrap">
         <table className="health-recovery-table health-smoking-recovery-table">
           <caption className="visually-hidden">戒烟后的身体变化估算记录</caption>
