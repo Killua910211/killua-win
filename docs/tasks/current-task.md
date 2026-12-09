@@ -39,7 +39,7 @@
 
 ## 改动范围
 
-- `app/health/smoking-recovery.tsx`：20 行数据、表头 meta、新增说明段落、来源注释。
+- `app/health/smoking-recovery.tsx`：20 行数据、表头 meta、来源注释。
 - `app/health/calendar-duration.ts`：新增 `countCalendarMonths`（复用已有的时区日历部件，只数整月）。原有 `formatCalendarDuration` 未改，实时计时不受影响。
 - `app/globals.css`：无净改动。曾为说明段落补过 `.health-recovery-note` 的基础样式，说明删掉后一并撤回，文件回到改动前的样子。
 - 不涉及数据库、迁移、secret 或对外接口。
