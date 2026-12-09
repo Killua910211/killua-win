@@ -1,6 +1,6 @@
 # 当前任务：按当前戒烟时长重估「戒烟后的身体变化」（2026-12-10）
 
-状态：已完成并上线复验。提交 `1fa920f`，已推送 `origin/main`，`pnpm deploy:only` → Worker Version `77958ae1-3a93-44bc-9a57-bbd0aec7e60c`。
+状态：已完成并上线复验。提交 `1fa920f`、`0397f74`，均已推送 `origin/main`，两次 `pnpm deploy:only` → Worker Version `77958ae1-3a93-44bc-9a57-bbd0aec7e60c`、`69e71094-a153-4dd0-88dc-851badb29983`。
 
 ## 需求与验收
 
@@ -29,7 +29,7 @@
 ### 2. 把时间标出来
 
 - 表头的 `20 项变化` 改成 `20 项 · 戒烟满 11 个月`，收起状态下也看得到。
-- 展开后表格上方加一段说明（`.health-recovery-note`）：这 20 项是按戒烟满 11 个月（估算日期 2026-12-10）给的粗略估算，不是体检或影像结果；长期风险几项按公开戒烟时间线的里程碑折算；上方的连续戒烟计时是实时的，这张表不是。
+- 曾在展开后的表格上方加过一段说明（`.health-recovery-note`），把估算日期和里程碑参照点写成一整段。用户看过后说「不用写这说明」，已删除（`0397f74`），为它加的基础样式一并撤回。时间标记只留表头那一处。
 - 「11 个月」不是手写的：`RECOVERY_ESTIMATED_AT` 和 `HEALTH_SMOKING_RECORD.lastSmokingAtISO` 两个常量算出来，表头和说明共用同一个结果，改日期时两处不会各写各的。
 - 两段文案写成模板字符串常量再塞进 JSX：直接在 JSX 里折行，会在中文之间留下空格。
 
@@ -41,14 +41,15 @@
 
 - `app/health/smoking-recovery.tsx`：20 行数据、表头 meta、新增说明段落、来源注释。
 - `app/health/calendar-duration.ts`：新增 `countCalendarMonths`（复用已有的时区日历部件，只数整月）。原有 `formatCalendarDuration` 未改，实时计时不受影响。
-- `app/globals.css`：补上 `.health-recovery-note` 的基础样式。这个类名此前只在深色色值列表里出现过，没有基础定义，是个孤儿选择器；本次复用它，深色下的 `var(--warm-gray)` 直接生效。
+- `app/globals.css`：无净改动。曾为说明段落补过 `.health-recovery-note` 的基础样式，说明删掉后一并撤回，文件回到改动前的样子。
 - 不涉及数据库、迁移、secret 或对外接口。
 
 ## 验证
 
 - `pnpm check` 全绿（lint、typecheck、迁移重放 18 个、哲学不变式 23 条、health-sync、weather），`pnpm build` 通过。
 - 本地 `vinext dev`，1440 宽：展开后 `tbody` 20 行全部渲染；表头 meta「20 项 · 戒烟满 11 个月」与上方实时计时「11月14天00小时04分」一致，说明这两处确实同源；心血管 ≈45–55%、脑卒中 ≈30–45%、肺癌 ≈10–15%、其他癌症 ≈20–30% 与进度条位置相符。
-- 375×812：meta 独占一行、「收起」在其右侧，说明段落在列宽内折 5 行，表格进入堆叠布局，没有横向溢出。
+- 375×812：meta 独占一行、「收起」在其右侧，表格进入堆叠布局，没有横向溢出。
+- 删掉说明后复跑 lint、typecheck、build 均通过；本地展开后 `.health-recovery` 的直接子节点只剩 `summary` 和表格容器，页面上找不到 `.health-recovery-note`，summary 到表格的间距仍是 28px，与加说明之前一致。
 - 控制台：重新加载 `/health` 后只有 Vite 和 React DevTools 的常规提示，没有报错，也没有水合告警。
 - 只核对了这一页，不宣称全站视觉回归。本地 D1 无健康读数，03/04 显示「窗口内暂无读数」，与本次改动无关。
 
@@ -62,6 +63,10 @@
 - 控制台无报错。
 - 只核对了这一页，不宣称全站视觉回归。
 
+## 删掉说明后的上线复验（2026-12-10，Worker Version `69e71094-a153-4dd0-88dc-851badb29983`）
+
+- `www.killua.win/health` 与 `killua.win/health` 均 200；HTML 里 `health-recovery-note` 与「估算日期」各 0 次，「戒烟满 11 个月」「≈45–55%」「无法统一百分比」仍在。
+- 正式浏览器展开该分区：标题下直接是表格，20 行与数值不变，控制台无报错。
 
 # 历史任务：健康页新增牙齿矫正模块（2026-12-09）
 
